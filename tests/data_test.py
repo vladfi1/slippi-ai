@@ -64,6 +64,32 @@ class DataSourceWdsTest(unittest.TestCase):
             batch, epoch = next(source)
             self.assertEqual(batch.batch.game.stage.shape, (2, 17))
 
+    def test_build_sources_wds(self):
+        """build_sources(wds_path=...) constructs WebDataSources from DataConfig."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            _make_toy_wds(tmpdir)
+
+            sources = data.build_sources(
+                dataset_config=data.DatasetConfig(wds_path=tmpdir),
+                train_data_config=data.DataConfig(
+                    batch_size=2,
+                    unroll_length=16,
+                    burnin=0,
+                    balance_characters=True,
+                    group_characters=True,
+                    wds=data.WebDataConfig(verbose=False),
+                ),
+                max_names=16,
+            )
+            try:
+                train_batch, _ = next(sources.train)
+                test_batch, _ = next(sources.test)
+                self.assertEqual(train_batch.batch.game.stage.shape, (2, 17))
+                self.assertEqual(test_batch.batch.game.stage.shape, (2, 17))
+            finally:
+                sources.train.shutdown()
+                sources.test.shutdown()
+
 
 if __name__ == '__main__':
     unittest.main()
