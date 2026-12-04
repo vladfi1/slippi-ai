@@ -1719,7 +1719,8 @@ def _make_source(
     else:
       source = DataSource(replays=replays, **kwargs)
   elif wds_path is not None:
-    del kwargs['balance_characters']  # not supported
+    kwargs.pop('balance_characters', None)  # not supported
+    kwargs.pop('group_characters', None)  # not supported
     wds: dict = kwargs.pop('wds')  # already converted by dataclasses.asdict
     source = WebDataSource(dataset_path=wds_path, **kwargs, **wds)
   else:
