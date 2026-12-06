@@ -86,9 +86,12 @@ agent_flags = utils.map_nt(lambda x: x, eval_lib.AGENT_FLAGS)
 agent_flags.update(
     async_inference=ff.Boolean(True),
     run_on_cpu=ff.Boolean(False),
+    batch_steps=ff.Integer(2),
 )
 agent_flags['tf']['jit_compile'] = ff.Boolean(True)
-agent_flags['jax']['functionalize'] = ff.Boolean(True)
+# Empirically, arg packing is more efficient than functionalizing.
+agent_flags['jax']['pack_args'] = ff.Boolean(True)
+
 
 del agent_flags['path']  # not used
 AGENT = ff.DEFINE_dict('agent', **agent_flags)
